@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1a1f4a">
+  <title>Privacy Policy – Daynoura</title>
+  <meta name="description" content="Privacy Policy for Daynoura, an offline-first personal planner with optional private cloud sync and zero ads.">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="canonical" href="https://daynoura.vercel.app/privacy">
+  <style>
+    :root{color-scheme:light dark;--bg:#f6f4fb;--card:#ffffff;--ink:#1b1a30;--dim:#5b5974;--accent:#5e46b8;--line:rgba(27,26,48,.12)}
+    @media(prefers-color-scheme:dark){:root{--bg:#121327;--card:#1c1e3a;--ink:#f4f2ff;--dim:#b9b6d6;--accent:#b6a2ff;--line:rgba(255,255,255,.12)}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px 16px 64px}
+    main{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;box-shadow:0 12px 36px rgba(16,18,40,.08)}
+    h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}
+    h2{margin:26px 0 8px;font-size:19px}
+    p,li{color:var(--ink)}
+    .dim{color:var(--dim);font-size:14px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px;font-size:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Legal navigation">
+      <a href="/">← Back to Daynoura</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="/delete-account">Delete Account</a>
+    </nav>
+    <h1>Privacy Policy</h1>
+    <p class="dim">Effective date: December 26, 2026 · App: <strong>Daynoura</strong> (<code>https://daynoura.vercel.app</code>)</p>
+    <p><span class="pill">Free · No Ads · No Data Selling</span></p>
+
+    <p>Daynoura ("we", "our", "us") is a calm, offline-first personal planner. Protecting your private thoughts, habits, sleep logs, reading notes, and journal entries is central to how Daynoura is built.</p>
+
+    <h2>1. Information We Handle</h2>
+    <ul>
+      <li><strong>Local guest mode (no account required):</strong> All planner entries you create without signing in are stored directly on your device using browser storage (<code>IndexedDB</code> and <code>localStorage</code>). We do not receive this data on our servers.</li>
+      <li><strong>Optional cloud account:</strong> If you choose to create an account for cross-device sync, we store your email address, optional display name, timezone, and the planner entries you choose to sync (habits, tasks, goals, dreams, journal notes, mood/energy ratings, water and sleep logs, library books, and app preferences).</li>
+      <li><strong>Analytics:</strong> Optional usage analytics are <strong>off by default</strong>. We do not display advertisements, integrate ad SDKs, or sell personal information to third parties.</li>
+    </ul>
+
+    <h2>2. Permissions</h2>
+    <p>Daynoura does <strong>not</strong> request access to your device's camera, microphone, precise location, contacts, or SMS messages.</p>
+
+    <h2>3. How We Store and Protect Your Data</h2>
+    <ul>
+      <li>All traffic between your device and our cloud backend uses <strong>HTTPS/TLS encryption in transit</strong>.</li>
+      <li>When cloud sync is enabled, data is stored in Supabase PostgreSQL protected by strict <strong>Row Level Security (RLS)</strong> so each account can only access its own records.</li>
+      <li>The offline Service Worker caches only static application shell files and fonts—never authentication tokens, API responses, or private planner data.</li>
+    </ul>
+
+    <h2>4. Data Retention, Export &amp; Deletion</h2>
+    <p>You stay in control of your data at all times:</p>
+    <ul>
+      <li><strong>Export:</strong> Download a complete JSON backup anytime inside <strong>Settings → Backup</strong>.</li>
+      <li><strong>Delete inside the app:</strong> Signed-in users can permanently delete their account and all synced cloud records from <strong>Settings → Account → Delete account</strong>. Guest users can clear local app data from browser/app storage settings.</li>
+      <li><strong>Delete online:</strong> Visit our <a href="/delete-account">Account Deletion page</a> if you no longer have the app installed.</li>
+    </ul>
+
+    <h2>5. Third-Party Services</h2>
+    <ul>
+      <li><strong>Supabase</strong> — optional authentication and encrypted database sync.</li>
+      <li><strong>Vercel</strong> — static web hosting for the Daynoura application.</li>
+      <li><strong>Google Fonts</strong> — typography assets (<code>DM Sans</code> and <code>Fraunces</code>).</li>
+    </ul>
+
+    <h2>6. Children's Privacy</h2>
+    <p>Daynoura is intended for users aged <strong>13 and older</strong> and does not knowingly collect personal information from children under 13.</p>
+
+    <h2>7. Changes to This Policy</h2>
+    <p>If we update this Privacy Policy, we will revise the effective date at the top of this page. Continued use of Daynoura after updates indicates acceptance of the revised policy.</p>
+
+    <h2>8. Contact</h2>
+    <p>For privacy questions or data requests, email us at <a href="mailto:support@daynoura.app">support@daynoura.app</a>.</p>
+    <p class="dim">Developer note: replace <code>support@daynoura.app</code> with your active monitored support email before public Play Store submission.</p>
+  </main>
+</body>
+</html>

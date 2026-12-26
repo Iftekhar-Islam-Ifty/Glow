@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.daynoura.planner",
+      "sha256_cert_fingerprints": [
+        "ADD_REAL_SIGNING_CERTIFICATE_SHA256_AFTER_PWABUILDER_OR_BUBBLEWRAP"
+      ]
+    }
+  }
+]

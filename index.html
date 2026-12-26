@@ -17,6 +17,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Daynoura – Light for your daily rhythm">
   <meta name="twitter:description" content="Plan your days, track habits, water, sleep, moods, goals, and journal offline-first with calm animated scenes in Daynoura.">
+  <meta name="theme-color" content="#1a1f4a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Daynoura">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/daynoura-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta property="og:image" content="https://daynoura.vercel.app/play-store-feature-1024x500.png">
+  <meta name="twitter:image" content="https://daynoura.vercel.app/play-store-feature-1024x500.png">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Daynoura – Light for your daily rhythm</title>
   <script type="application/ld+json">
@@ -40,11 +51,16 @@
   <noscript>
     <h1>Daynoura</h1>
     <p>Light for your daily rhythm. An offline-first personal planner with animated scenes, habits, water and sleep tracking, journal notes, goals, dreams, and optional private cloud sync.</p>
+    <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/delete-account">Delete Account</a></p>
   </noscript>
   <aside id="side" aria-label="Planner navigation"></aside>
   <div id="sideBackdrop" aria-hidden="true"></div>
   <main>
     <header id="topbar"></header>
+    <div id="offlineBar" hidden role="status" aria-live="polite">
+      <span class="offline-dot" aria-hidden="true"></span>
+      <span>Offline mode — changes are saved locally on this device</span>
+    </div>
     <div id="warn" hidden role="alert"></div>
     <div id="remind" hidden role="status">
       <span id="remindText"></span>

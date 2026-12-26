@@ -192,3 +192,78 @@ test('No service_role or sb_secret_ keys exist in frontend source files', () => 
   for (const t of scanTargets) scanPath(t);
   assert.deepEqual(findings, []);
 });
+
+test('PWA manifest exists, is valid JSON, and configures Daynoura with local icons', () => {
+  const manifestPath = path.join(process.cwd(), 'public', 'manifest.webmanifest');
+  assert.equal(fs.existsSync(manifestPath), true);
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+  assert.equal(manifest.name, 'Daynoura');
+  assert.equal(manifest.short_name, 'Daynoura');
+  assert.ok(manifest.short_name.length <= 12);
+  assert.equal(manifest.description, 'Light for your daily rhythm');
+  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.scope, '/');
+  assert.equal(manifest.id, '/');
+  assert.equal(manifest.display, 'standalone');
+  assert.deepEqual(manifest.display_override, ['window-controls-overlay', 'standalone']);
+  assert.equal(manifest.orientation, 'portrait-primary');
+  assert.equal(manifest.lang, 'en');
+  assert.ok(manifest.theme_color);
+  assert.ok(manifest.background_color);
+
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
+  const sizes = new Set(manifest.icons.map((i) => i.sizes));
+  assert.equal(sizes.has('192x192'), true);
+  assert.equal(sizes.has('512x512'), true);
+
+  for (const icon of manifest.icons) {
+    assert.ok(icon.src.startsWith('/'), `Icon must be local same-origin path: ${icon.src}`);
+    assert.ok(!/^https?:\/\//i.test(icon.src), `External icon URL not allowed: ${icon.src}`);
+    assert.notEqual(icon.purpose, 'any maskable');
+    const filePath = path.join(process.cwd(), 'public', icon.src.replace(/^\//, ''));
+    assert.equal(fs.existsSync(filePath), true, `Missing icon file: ${filePath}`);
+  }
+});
+
+test('Daynoura brand icons exist and are valid PNG files', () => {
+  for (const rel of ['public/icons/daynoura-192.png', 'public/icons/daynoura-512.png', 'public/apple-touch-icon.png']) {
+    const full = path.join(process.cwd(), rel);
+    assert.equal(fs.existsSync(full), true, `Missing ${rel}`);
+    const header = fs.readFileSync(full).subarray(0, 8);
+    assert.deepEqual([...header], [137, 80, 78, 71, 13, 10, 26, 10], `Invalid PNG signature: ${rel}`);
+  }
+});
+
+test('index.html references manifest, theme-color, apple-touch-icon, and preserves SEO metadata', () => {
+  const html = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  assert.match(html, /<link\s+rel="manifest"\s+href="\/manifest\.webmanifest"/i);
+  assert.match(html, /<meta\s+name="theme-color"\s+content="#/i);
+  assert.match(html, /<link\s+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png"/i);
+  assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/daynoura\.vercel\.app\/"/i);
+});
+
+test('Service worker exists, caches static shell only, and is registered safely in src/main.js', () => {
+  const swPath = path.join(process.cwd(), 'public', 'sw.js');
+  assert.equal(fs.existsSync(swPath), true);
+  const sw = fs.readFileSync(swPath, 'utf8');
+  assert.match(sw, /\/manifest\.webmanifest/);
+  assert.match(sw, /\/icons\/daynoura-192\.png/);
+  assert.match(sw, /\/icons\/daynoura-512\.png/);
+  assert.match(sw, /url\.origin !== self\.location\.origin/);
+
+  const mainJs = fs.readFileSync(path.join(process.cwd(), 'src', 'main.js'), 'utf8');
+  assert.match(mainJs, /navigator\.serviceWorker\.register\('\/sw\.js'\)/);
+  assert.match(mainJs, /location\.protocol === 'https:' \|\| location\.hostname === 'localhost'/);
+});
+
+test('Digital Asset Links uses template only and does not ship invalid placeholder assetlinks.json', () => {
+  const templatePath = path.join(process.cwd(), 'public', '.well-known', 'assetlinks.template.json');
+  assert.equal(fs.existsSync(templatePath), true);
+  const template = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
+  assert.equal(template[0]?.target?.package_name, 'app.daynoura.planner');
+
+  const prodAssetLinksPath = path.join(process.cwd(), 'public', '.well-known', 'assetlinks.json');
+  assert.equal(fs.existsSync(prodAssetLinksPath), false);
+});
+

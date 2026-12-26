@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1a1f4a">
+  <title>Delete Account &amp; Data – Daynoura</title>
+  <meta name="description" content="How to permanently delete your Daynoura account and all associated cloud and local planner data.">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="canonical" href="https://daynoura.vercel.app/delete-account">
+  <style>
+    :root{color-scheme:light dark;--bg:#f6f4fb;--card:#ffffff;--ink:#1b1a30;--dim:#5b5974;--accent:#5e46b8;--danger:#b83848;--line:rgba(27,26,48,.12)}
+    @media(prefers-color-scheme:dark){:root{--bg:#121327;--card:#1c1e3a;--ink:#f4f2ff;--dim:#b9b6d6;--accent:#b6a2ff;--danger:#ff8b99;--line:rgba(255,255,255,.12)}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px 16px 64px}
+    main{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;box-shadow:0 12px 36px rgba(16,18,40,.08)}
+    h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}
+    h2{margin:26px 0 8px;font-size:19px}
+    .dim{color:var(--dim);font-size:14px}
+    .box{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0;background:rgba(125,112,204,.06)}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px;font-size:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+    .btn{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:14px}
+    .btn:hover{filter:brightness(1.06);text-decoration:none}
+    .warn{color:var(--danger);font-weight:600}
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Legal navigation">
+      <a href="/">← Back to Daynoura</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Service</a>
+    </nav>
+    <h1>Delete Your Daynoura Account</h1>
+    <p class="dim">You can permanently delete your Daynoura account and all synced planner data at any time.</p>
+
+    <div class="box">
+      <h2>Option 1: Instant deletion inside Daynoura (Recommended)</h2>
+      <ol>
+        <li>Open <strong>Daynoura</strong> and sign in to the account you want to remove.</li>
+        <li>Go to <strong>Settings → Account</strong>.</li>
+        <li>Select <strong>Delete account</strong> and confirm permanent deletion.</li>
+      </ol>
+      <a class="btn" href="/">Open Daynoura</a>
+    </div>
+
+    <div class="box">
+      <h2>Option 2: Request deletion by email (if uninstalled)</h2>
+      <p>If you no longer have access to the app or device, email us from the email address registered to your Daynoura account with the subject <strong>"Delete my Daynoura account"</strong>:</p>
+      <p><a href="mailto:support@daynoura.app?subject=Delete%20my%20Daynoura%20account">support@daynoura.app</a></p>
+      <p class="dim">We process verified deletion requests within 7 business days and send a confirmation reply once completed.</p>
+    </div>
+
+    <h2>What Gets Deleted</h2>
+    <ul>
+      <li>Your account profile (email, display name, timezone).</li>
+      <li>All synced habits, habit logs, tasks, events, goals, dreams, projects, meals, workouts, groceries, self-care logs, library books and reading notes, daily journals, mood/energy entries, water and sleep logs, and preferences.</li>
+      <li>Saved history snapshots associated with your account.</li>
+    </ul>
+
+    <h2>Local Guest Data (No Account)</h2>
+    <p>If you used Daynoura without creating an account, no personal data is stored on our servers. Clearing the app's storage or uninstalling the app removes local entries from your device.</p>
+
+    <p class="warn">Deletion is permanent and cannot be undone. Consider exporting a JSON backup first under Settings → Backup.</p>
+    <p class="dim">Developer note: replace <code>support@daynoura.app</code> with your active monitored support email before public Play Store submission.</p>
+  </main>
+</body>
+</html>

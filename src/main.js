@@ -153,6 +153,70 @@ let habitTimerSecs = 600;
 let habitTimerRunning = false;
 let habitTimerInterval = null;
 let railCollapsed = false;
+let deferredInstallPrompt = null;
+let pwaInstalled = false;
+let handlingPopState = false;
+
+function isStandalonePwa() {
+  if (typeof window === 'undefined') return false;
+  return (
+    pwaInstalled ||
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIosDevice() {
+  if (typeof navigator === 'undefined') return false;
+  return /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+}
+
+function pushBackState(stateObj) {
+  if (handlingPopState || typeof window === 'undefined' || !window.history?.pushState) return;
+  try {
+    window.history.pushState(stateObj, '');
+  } catch {
+    // Ignore history errors in restricted contexts
+  }
+}
+
+function syncOfflineBar() {
+  const bar = $('offlineBar');
+  if (!bar) return;
+  bar.hidden = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+}
+
+async function installPwaApp() {
+  if (!deferredInstallPrompt) {
+    if (isIosDevice()) openIosInstallGuide();
+    else toast('Use your browser menu to install Daynoura');
+    return;
+  }
+  try {
+    await deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      pwaInstalled = true;
+      deferredInstallPrompt = null;
+      toast('Daynoura installed');
+      render();
+    }
+  } catch {
+    toast('Could not open install prompt');
+  }
+}
+
+function openIosInstallGuide() {
+  popup(
+    'Install Daynoura on iPhone / iPad',
+    `<p>Add Daynoura to your home screen for a calm full-screen experience:</p>
+     <ol style="padding-left:20px;line-height:1.8">
+       <li>Tap the <strong>Share</strong> button in Safari.</li>
+       <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+       <li>Tap <strong>Add</strong> to finish.</li>
+     </ol>`
+  );
+}
 try {
   railCollapsed = localStorage.getItem('daynoura-rail') === '1';
 } catch {
@@ -269,9 +333,13 @@ const area = (n, l, v = '', rows = 3) =>
 
 function popup(name, html, big = false) {
   const m = $('modal');
+  const wasOpen = Boolean(m.open);
   m.className = big ? 'big' : '';
   m.innerHTML = title(name, btn('✕', 'closePop()', 'plain', 'Close')) + html;
-  if (!m.open) m.showModal();
+  if (!wasOpen) {
+    m.showModal();
+    pushBackState({ daynouraOverlay: 'modal', view });
+  }
 }
 
 function clearHabitTimer() {
@@ -381,11 +449,16 @@ function theme() {
   }
   s.colorScheme = z ? 'dark' : 'light';
   document.body.classList.toggle('still', !active.motion);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', z ? '#171930' : '#f1eff6');
+  }
 }
 
 function go(v, k = date) {
   closePop();
   closeDrawer();
+  const prevView = view;
   // Protect planner views when signed out and not in explicit local guest mode
   if (!PUBLIC_VIEWS.has(v) && !isProtectedAccessAllowed()) {
     view = 'Landing';
@@ -393,6 +466,9 @@ function go(v, k = date) {
     view = v;
   }
   if (safeDate(k)) date = k;
+  if (view !== prevView && !PUBLIC_VIEWS.has(view)) {
+    pushBackState({ daynouraView: view, date });
+  }
   render();
   window.scrollTo(0, 0);
 }
@@ -478,6 +554,7 @@ function toggleRail() {
 function toggleDrawer() {
   const open = $('side').classList.toggle('open');
   $('sideBackdrop')?.classList.toggle('open', open);
+  if (open) pushBackState({ daynouraOverlay: 'drawer', view });
 }
 
 function closeDrawer() {
@@ -1414,22 +1491,25 @@ function openDeleteAccountModal() {
 
 function openPrivacy() {
   popup(
-    'Privacy Policy (Placeholder)',
-    `<p><strong>What Daynoura stores:</strong> your profile name, timezone, planner preferences, habits, habit logs, water and sleep logs, journal notes, memories, moods, gratitude entries, tasks, goals, dreams, library books, meals, workouts, groceries, self-care logs, and weekly reviews.</p>
-     <p><strong>Local mode:</strong> data stays inside your browser (IndexedDB / localStorage).</p>
-     <p><strong>Cloud account mode:</strong> data is stored in your Supabase PostgreSQL project with Row Level Security so only your authenticated account can read or modify your rows.</p>
-     <p><strong>No silent tracking:</strong> Daynoura does not load third-party analytics or advertising trackers.</p>
-     <p class="dim">Replace this placeholder with your final legal privacy policy before public launch.</p>`,
+    'Privacy Policy',
+    `<p><strong>Offline-first &amp; ad-free:</strong> Guest data stays inside your device storage (IndexedDB / localStorage). Optional cloud accounts sync securely to Supabase PostgreSQL with Row Level Security so only your account can read or edit your records.</p>
+     <p><strong>No ads or silent tracking:</strong> Optional analytics are off by default, and Daynoura never sells your data or asks for camera, microphone, location, or contacts permissions.</p>
+     <div class="flex" style="margin-top:12px">
+       <a class="mini" href="/privacy" target="_blank" rel="noopener">Open full Privacy Policy</a>
+       <a class="mini" href="/delete-account" target="_blank" rel="noopener">Account deletion guide</a>
+     </div>`,
     true
   );
 }
 
 function openTerms() {
   popup(
-    'Terms of Service (Placeholder)',
-    `<p>Daynoura is provided as a personal productivity and reflection tool. You retain ownership of all entries you write and may export or delete them at any time.</p>
-     <p>Please keep regular JSON backups of important entries. Do not store payment card numbers, government IDs, or medical secrets inside planner notes.</p>
-     <p class="dim">Replace this placeholder with your final legal terms of service before public launch.</p>`,
+    'Terms of Service',
+    `<p>You retain full ownership of all habits, tasks, notes, books, and journal entries you write in Daynoura and may export or delete them anytime.</p>
+     <p>Sleep, water, mood, and breathing tools are for everyday personal reflection only and are not medical advice.</p>
+     <div class="flex" style="margin-top:12px">
+       <a class="mini" href="/terms" target="_blank" rel="noopener">Open full Terms of Service</a>
+     </div>`,
     true
   );
 }
@@ -2975,7 +3055,18 @@ function settings() {
           `<button type="button" class="theme-swatch ${db.theme === i ? 'selected' : ''}" onclick="setTheme(${i})"><span class="theme-swatch-bar" style="background:${acc[i]}"></span>${db.theme === i ? '✓ ' : ''}${esc(s)}</button>`
       )
       .join('')}</div>
-  </article>`;
+  </article>
+  ${
+    !isStandalonePwa() && (deferredInstallPrompt || isIosDevice())
+      ? `<article class="install-card">
+          ${title('Install Daynoura')}
+          <p class="dim" style="margin-top:-4px">Add Daynoura to your home screen for a fast, full-screen app experience with offline support.</p>
+          <div class="flex" style="margin-top:12px">
+            ${btn(isIosDevice() && !deferredInstallPrompt ? 'How to install on iOS' : 'Install app', 'installPwaApp()', 'primary')}
+          </div>
+        </article>`
+      : ''
+  }`;
 }
 
 function setTheme(i) {
@@ -4176,6 +4267,8 @@ Object.assign(window, {
   openDeleteAccountModal,
   openPrivacy,
   openTerms,
+  installPwaApp,
+  openIosInstallGuide,
   save,
   commit,
   render,
@@ -4193,7 +4286,48 @@ window.addEventListener('resize', () => {
   if ($('art')) startArt();
 });
 
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (view === 'Customize') render();
+});
+
+window.addEventListener('appinstalled', () => {
+  pwaInstalled = true;
+  deferredInstallPrompt = null;
+  if (view === 'Customize') render();
+});
+
+window.addEventListener('popstate', (e) => {
+  handlingPopState = true;
+  try {
+    const m = $('modal');
+    if (m?.open) {
+      closePop();
+      return;
+    }
+    if ($('side')?.classList.contains('open')) {
+      closeDrawer();
+      return;
+    }
+    const target = e.state?.daynouraView;
+    if (target && !PUBLIC_VIEWS.has(target) && isProtectedAccessAllowed()) {
+      view = target;
+      if (safeDate(e.state?.date)) date = e.state.date;
+      render();
+      return;
+    }
+    if (!PUBLIC_VIEWS.has(view) && view !== 'Today' && isProtectedAccessAllowed()) {
+      view = 'Today';
+      render();
+    }
+  } finally {
+    handlingPopState = false;
+  }
+});
+
 window.addEventListener('online', () => {
+  syncOfflineBar();
   if (currentUser) {
     flushSyncQueue(currentScope(), currentUser.id, () => db).catch(() => {});
   } else {
@@ -4204,6 +4338,7 @@ window.addEventListener('online', () => {
 });
 
 window.addEventListener('offline', () => {
+  syncOfflineBar();
   syncState = { ...syncState, status: 'Offline' };
   const pill = $('syncPill');
   if (pill) {
@@ -4216,8 +4351,18 @@ window.addEventListener('offline', () => {
 // Bootstrap
 // ============================================================================
 async function bootstrap() {
+  syncOfflineBar();
   const dismissBtn = $('remindDismiss');
   if (dismissBtn) dismissBtn.onclick = () => ($('remind').hidden = true);
+
+  // Honor Android/PWA shortcut deep link (?view=Today|Library|Sleep)
+  let requestedShortcut = '';
+  try {
+    const qp = new URLSearchParams(window.location.search).get('view') || '';
+    if (['Today', 'Library', 'Sleep'].includes(qp)) requestedShortcut = qp;
+  } catch {
+    requestedShortcut = '';
+  }
 
   // Load guest theme preference immediately so the landing page feels warm & personalized
   const legacy = readLegacyLocalData();
@@ -4261,6 +4406,10 @@ async function bootstrap() {
     clearSensitiveUrlState();
     if (session) {
       await handleAuthenticatedSession(session);
+      if (requestedShortcut && !PUBLIC_VIEWS.has(view)) {
+        view = requestedShortcut;
+        render();
+      }
     } else {
       view = recoveryMode ? 'ResetPassword' : 'Landing';
       render();
@@ -4272,7 +4421,7 @@ async function bootstrap() {
 
   // Register offline static shell service worker in production over HTTPS/localhost
   if (import.meta.env.PROD && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 }
 

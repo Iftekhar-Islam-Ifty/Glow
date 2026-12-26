@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 
 const app = express();
@@ -16,7 +17,30 @@ app.use((req, res, next) => {
   next();
 });
 
+// Explicit route for Digital Asset Links when real file is deployed (never fall back to index.html)
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const assetLinksFile = path.join(distDir, '.well-known', 'assetlinks.json');
+  if (!fs.existsSync(assetLinksFile)) {
+    return res.status(404).type('application/json').json({ error: 'assetlinks.json not configured yet' });
+  }
+  return res.type('application/json').sendFile(assetLinksFile);
+});
+app.get('/manifest.webmanifest', (req, res) => {
+  res.type('application/manifest+json').sendFile(path.join(distDir, 'manifest.webmanifest'));
+});
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.type('application/javascript').sendFile(path.join(distDir, 'sw.js'));
+});
+
 app.use(express.static(distDir, { dotfiles: 'ignore' }));
+
+// Clean standalone legal & compliance pages
+for (const page of ['privacy', 'terms', 'delete-account']) {
+  app.get([`/${page}`, `/${page}/`], (req, res) => {
+    res.sendFile(path.join(distDir, page, 'index.html'));
+  });
+}
 
 app.use((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {

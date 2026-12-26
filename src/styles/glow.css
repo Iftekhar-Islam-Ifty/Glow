@@ -165,6 +165,16 @@ article{
 }
 .library-page{display:flex;flex-direction:column;gap:16px;max-width:960px;margin:0 auto}
 .sleep-page{display:flex;flex-direction:column;gap:16px;max-width:720px;margin:0 auto}
+#offlineBar{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;margin:0 0 12px;border-radius:14px;
+  border:1px solid color-mix(in srgb,#d98d2b 38%,transparent);
+  background:color-mix(in srgb,#f4b441 14%,var(--card));
+  color:var(--ink);font-size:13px;font-weight:500;
+}
+#offlineBar[hidden]{display:none}
+.offline-dot{width:8px;height:8px;border-radius:50%;background:#d98d2b;flex-shrink:0}
+.install-card{margin-top:16px}
 .section-pulse{animation:sectionPulse 1.3s var(--ease)}
 @keyframes sectionPulse{
   0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
