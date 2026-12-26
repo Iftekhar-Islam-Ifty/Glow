@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.daynoura.planner",
+      "sha256_cert_fingerprints": ["6E:5D:5F:2C:71:83:11:F3:DF:79:8B:B9:B4:79:2C:71:34:86:7D:99:EA:DE:93:80:D9:DC:BE:17:D9:94:08:75"]
+    }
+  }
+]
