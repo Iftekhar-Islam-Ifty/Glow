@@ -243,7 +243,7 @@ test('index.html references manifest, theme-color, apple-touch-icon, and preserv
   assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/daynoura\.vercel\.app\/"/i);
 });
 
-test('Service worker exists, caches static shell only, and is registered safely in src/main.js', () => {
+test('Service worker exists, caches static shell only, and is registered once after window load', () => {
   const swPath = path.join(process.cwd(), 'public', 'sw.js');
   assert.equal(fs.existsSync(swPath), true);
   const sw = fs.readFileSync(swPath, 'utf8');
@@ -252,9 +252,15 @@ test('Service worker exists, caches static shell only, and is registered safely 
   assert.match(sw, /\/icons\/daynoura-512\.png/);
   assert.match(sw, /url\.origin !== self\.location\.origin/);
 
+  const html = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  assert.match(html, /window\.addEventListener\("load"/);
+  assert.match(html, /navigator\.serviceWorker\.register\("\/sw\.js",\s*\{\s*scope:\s*"\/"\s*\}\)/);
+  assert.match(html, /location\.protocol === "https:" \|\| location\.hostname === "localhost"/);
+
   const mainJs = fs.readFileSync(path.join(process.cwd(), 'src', 'main.js'), 'utf8');
-  assert.match(mainJs, /navigator\.serviceWorker\.register\('\/sw\.js'\)/);
-  assert.match(mainJs, /location\.protocol === 'https:' \|\| location\.hostname === 'localhost'/);
+  const htmlRegs = html.match(/navigator\.serviceWorker\.register\(/g) || [];
+  const mainRegs = mainJs.match(/navigator\.serviceWorker\.register\(/g) || [];
+  assert.equal(htmlRegs.length + mainRegs.length, 1, 'Expected exactly one service worker registration');
 });
 
 test('Digital Asset Links uses template only and does not ship invalid placeholder assetlinks.json', () => {

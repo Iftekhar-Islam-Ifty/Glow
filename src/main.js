@@ -4418,11 +4418,6 @@ async function bootstrap() {
     view = 'Landing';
     render();
   }
-
-  // Register offline static shell service worker in production over HTTPS/localhost
-  if (import.meta.env.PROD && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
 }
 
 bootstrap();
